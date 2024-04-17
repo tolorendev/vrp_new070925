@@ -13,6 +13,7 @@ import vrp.solver.algorithm.sca.SCA_update;
 import vrp.solver.main.fVRP;
 
 public class Main_Draw {
+    double test1 =1;
     static int times = 2; //so lan chay
     static int maxiter = 100; // So lan lap toi da cua moi lan chay
     // MaxIt (E-WOA) = (10000*problem_size)/SearchAgents_no;   % Maximum number of iterations
