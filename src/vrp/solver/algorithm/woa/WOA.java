@@ -132,7 +132,8 @@ public class WOA {
 
             //-------------Start Adding --------------------
             // In ra gia tri toi uu sau moi lan lap
-            System.out.println("Iteration " + (iter) + ": Best Score = " + optimalScore);
+            System.out.println("Iteration " + (iter));
+            System.out.println("Best Score = " + optimalScore);
             // Sao chep vi tri toi uu vao mang
             System.arraycopy(optimalPos, 0, arrRandomBestVal[iter-1], 0, dim);
 

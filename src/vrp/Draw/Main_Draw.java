@@ -21,9 +21,9 @@ public class Main_Draw {
     static String customerFileName = "15customer"; // Ten file data dau vao - toa do cac diem,...bla..bla
 
     public static void main(String[] args) throws Exception {
-//        GWO(times);
+        GWO(times);
 //        WOA(times);
-        EWOA(times);
+//        EWOA(times);
 //        PSO(times);
 //        DA(times);
 //        ALO(times);
