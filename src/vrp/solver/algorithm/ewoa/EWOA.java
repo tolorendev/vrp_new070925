@@ -156,7 +156,6 @@ public class EWOA {
                     for (int j = 0; j < problemSize; j++) {
                         double l = (a2 - 1) * rand.nextDouble() + 1;
                         if (p[i] < 0.5) {
-
                             if (A[i] < 0.5) {
                                 // Enriched encircling prey search strategy
                                 int randLeaderIndex = rand.nextInt(popPool.length);

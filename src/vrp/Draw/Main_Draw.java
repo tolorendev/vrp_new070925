@@ -15,15 +15,15 @@ import vrp.solver.main.fVRP;
 public class Main_Draw {
 
     static int times = 2; //so lan chay
-    static int maxiter = 100; // So lan lap toi da cua moi lan chay
+    static int maxiter = 200; // So lan lap toi da cua moi lan chay
     // MaxIt (E-WOA) = (10000*problem_size)/SearchAgents_no;   % Maximum number of iterations
     static int numOfAgents = 100; // So luong giai phap
     static String customerFileName = "15customer"; // Ten file data dau vao - toa do cac diem,...bla..bla
 
     public static void main(String[] args) throws Exception {
-        GWO(times);
+//        GWO(times);
 //        WOA(times);
-//        EWOA(times);
+        EWOA(times);
 //        PSO(times);
 //        DA(times);
 //        ALO(times);
