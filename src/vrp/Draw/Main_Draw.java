@@ -2,6 +2,7 @@ package vrp.Draw;
 
 import vrp.solver.algorithm.alo.ALO;
 import vrp.solver.algorithm.ewoa.EWOA;
+import vrp.solver.algorithm.ewoa.HEWOA;
 import vrp.solver.algorithm.woa.OptFunction;
 import vrp.solver.algorithm.woa.WOA;
 import vrp.solver.algorithm.da.DA;
@@ -15,15 +16,16 @@ import vrp.solver.main.fVRP;
 public class Main_Draw {
 
     static int times = 2; //so lan chay
-    static int maxiter = 200; // So lan lap toi da cua moi lan chay
+    static int maxiter = 900; // So lan lap toi da cua moi lan chay
     // MaxIt (E-WOA) = (10000*problem_size)/SearchAgents_no;   % Maximum number of iterations
-    static int numOfAgents = 100; // So luong giai phap
-    static String customerFileName = "15customer"; // Ten file data dau vao - toa do cac diem,...bla..bla
+    static int numOfAgents = 200; // So luong giai phap
+    static String customerFileName = "18customer_vrp3004"; // Ten file data dau vao - toa do cac diem,...bla..bla
 
     public static void main(String[] args) throws Exception {
 //        GWO(times);
 //        WOA(times);
-        EWOA(times);
+//        EWOA(times);
+        HEWOA(times);
 //        PSO(times);
 //        DA(times);
 //        ALO(times);
@@ -208,6 +210,42 @@ public class Main_Draw {
             // Chay thuat toan EWOA
             int dim = fVRP.Lower.length;
             EWOA result = new EWOA(fVRP,numOfAgents, fVRP.Lower[0], fVRP.Upper[0], dim,  maxiter, true);
+            result.execute();
+
+
+            // Lay ve mang chua cac giai phap tot nhat cua moi lan lap
+            double position[][] = result.getArrayRandomResult();
+            fitness_optimize[i] = fVRP.func(result.getArrayRandomResult()[maxiter - 1]);
+
+
+            // In ra route
+            VRP vrp = new VRP(customerFileName);
+            vrp.Execute(position[maxiter - 1]); // thuc thi
+            vrp.printRoute();   // in ra route cuoi cung moi lan chay
+
+        }
+
+
+
+        // * In ra gia tri  cua tung lan chay (times)
+        System.out.println("Optimize fitness in each time:");
+        for (int i = 0; i < times; i++) {
+            System.out.println(fitness_optimize[i]);
+        }
+    }
+
+    //  *** EWOA *******
+    public static void HEWOA(int times) throws Exception {
+        double fitness_optimize[] = new double[times];      // cac gia tri toi uu cua moi lan chay
+        for (int i = 0; i < times; i++) {
+            System.out.println("Times: " + i);
+
+            // Lay ham muc tieu va data vao
+            fVRP fVRP = new fVRP(customerFileName); // tao object chua ham muc tieu
+
+            // Chay thuat toan EWOA
+            int dim = fVRP.Lower.length;
+            HEWOA result = new HEWOA(fVRP,numOfAgents, fVRP.Lower[0], fVRP.Upper[0], dim,  maxiter, true);
             result.execute();
 
 

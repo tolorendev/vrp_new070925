@@ -44,7 +44,7 @@ public class fVRP extends f_xj {
         System.gc();
     }
 
-    public double func(double x[]){
+    public double func(double[] x){
         VRP ff = new VRP(customerFileName, chiadeuxe);
 
         double res = ff.Execute(x);
