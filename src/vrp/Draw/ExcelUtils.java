@@ -13,7 +13,7 @@ import java.io.IOException;
 
 public class ExcelUtils {
     public static void fillAvgToExcel(int max_iteration, double avg[], int rowIndex) throws IOException {
-        String excelFilePath = "C:\\Users\\Hp\\OneDrive\\Desktop\\result.xlsx";
+        String excelFilePath = "D:\\Funix\\My project\\Nam Project\\result_from_javacode\\result.xlsx";
         File file = new File(excelFilePath);
         FileInputStream inputStream = new FileInputStream(file);
         Workbook workbook = new XSSFWorkbook(inputStream);
@@ -34,7 +34,7 @@ public class ExcelUtils {
     }
 
     public static void fillForDrawFunctionToExcel(double [] Fmin, int startRowFmin, int maxIter) throws IOException {
-        String excelFilePath = "C:\\Users\\HOANG\\Desktop\\anh Nam\\vrp\\result_26112022.xlsx";
+        String excelFilePath = "D:\\Funix\\My project\\Nam Project\\result_from_javacode\\result_29052024.xlsx";
         File file = new File(excelFilePath);
         FileInputStream inputStream = new FileInputStream(file);
         Workbook workbook = new XSSFWorkbook(inputStream);
@@ -56,7 +56,7 @@ public class ExcelUtils {
     }
 
     public static void fillX1X2ToExcelForDraw(double [] X_1, double [] X_2, int maxIter, int startRow) throws IOException {
-        String excelFilePath = "C:\\Users\\HOANG\\Desktop\\anh Nam\\vrp\\x1x2.xlsx";
+        String excelFilePath = "D:\\Funix\\My project\\Nam Project\\result_from_javacode\\x1x2.xlsx";
         File file = new File(excelFilePath);
         FileInputStream inputStream = new FileInputStream(file);
         Workbook workbook = new XSSFWorkbook(inputStream);

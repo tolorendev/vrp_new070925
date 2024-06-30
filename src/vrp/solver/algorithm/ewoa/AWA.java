@@ -1,11 +1,13 @@
 package vrp.solver.algorithm.ewoa;
 
+import vrp.solver.algorithm.ewoa.Pool;
+import vrp.solver.algorithm.ewoa.RandIndex;
 import vrp.solver.algorithm.f_xj;
 
 import java.util.*;
 import java.util.stream.IntStream;
 
-public class HEWOA {
+public class AWA {
     //    private OptFunction optFunction;
     f_xj optFunction;
     private double lb, ub;
@@ -27,7 +29,9 @@ public class HEWOA {
     private Random rand = new Random();
     private int[][] P_rnd; // Contains rnd1 & rnd2
 
-    public HEWOA(f_xj optFunction, int searchAgentsNo, double lb, double ub, int dim, int maxIter, boolean minimize) {
+
+
+    public AWA(f_xj optFunction, int searchAgentsNo, double lb, double ub, int dim, int maxIter, boolean minimize) {
         this.optFunction = optFunction;
         this.searchAgentsNo = searchAgentsNo;
         this.lb = lb;
@@ -43,8 +47,9 @@ public class HEWOA {
         arrRandomBestVal = new double[maxIter][dim];
 
         // P_rate & Pool
-        this.pRate = 0.2*searchAgentsNo; // 20% of search agents
+        this.pRate = 0.2 * searchAgentsNo; // 20% of search agents
         this.pool = new Pool((int) (1.5 * searchAgentsNo), problemSize);
+
 
         initPopulation();
     }
@@ -100,7 +105,7 @@ public class HEWOA {
 
     }
 
-    public double[] execute() {
+    public double[] solution() {
         for (int iter = 1; iter <= maxIter; iter++) {
 
             //-----------------------------------------------------------------------------------
@@ -175,6 +180,8 @@ public class HEWOA {
                         }
                     }
                 }
+
+
             }
 
             //---------- Migrating search strategy (* for pRate whales)-----------------
@@ -193,41 +200,62 @@ public class HEWOA {
                 }
             }
 
-            //-------------- OBL method------------------------
+            //-------------- OBL and MCS ------------------------
             double[][] X_OBL = new double[searchAgentsNo][problemSize];
+            double[][] X_MCS = new double[searchAgentsNo][problemSize];
             for (int i = 0; i < searchAgentsNo; i++) {
+
                 for (int j = 0; j < problemSize; j++) {
-                  X_OBL[i][j] =  (1.0 - (double) iter *(1.0 - 0.1)/ (double) maxIter) * (lb+ ub - X[i][j]);
+                    if (X[i][j] > ub) {
+                        X[i][j] = ub;
+                    }
+                    if (X[i][j] < lb) {
+                        X[i][j] = lb;
+                    }
+                }
+
+                // OBL
+                for (int j = 0; j < problemSize; j++) {
+                    X_OBL[i][j] = (1.0 - (double) iter * (1.0 - 0.1) / (double) maxIter) * (lb + ub - X[i][j]);
+                }
+
+                // MCS
+                for (int j = 0; j < problemSize; j++) {
+                    X_MCS[i][j] = X[i][j];
+                    double random = Math.random();
+                    if (random < 0.1){
+                        X_MCS[i][j] = lb + (ub - lb)*Math.random();
+                    }
                 }
             }
-
-
-            //-------------- MCS method------------------------
-            // ...
-
 
 
             //-------------- Computing the fitness of whales ------------------------
             double[] Fit = new double[searchAgentsNo];
             double[] Fit_OBL = new double[searchAgentsNo];
+            double[] Fit_MCS = new double[searchAgentsNo];
 
             for (int i = 0; i < searchAgentsNo; i++) {
-                boundConstraint(X[i], positions[i], lb, ub);  // Áp dụng ràng buộc biên
-                Fit[i] = optFunction.func(X[i]);  // Tính fitness tại vị trí mới
-                Fit_OBL[i] = optFunction.func(X_OBL[i]);  // Calculate Fitness for opposite position
+                boundConstraint(X[i], positions[i], lb, ub);
+                Fit[i] = optFunction.func(X[i]);
+                Fit_OBL[i] = optFunction.func(X_OBL[i]);
+                Fit_MCS[i] = optFunction.func(X_MCS[i]);
 
-
-                if (Fit_OBL[i] < Fit[i]) {
-
-                    X[i] = X_OBL[i];
-                }
 
                 if (Fit[i] < scoreBest) {
                     scoreBest = Fit[i];
-                    xBest = Arrays.copyOf(X[i], X[i].length);  // Cập nhật vị trí tốt nhất
-
+                    xBest = Arrays.copyOf(X[i], X[i].length);
                 }
 
+                if (Fit_OBL[i] < scoreBest ) {
+                    scoreBest = Fit_OBL[i];
+                    xBest = Arrays.copyOf(X_OBL[i], X_OBL[i].length);
+                }
+
+                if (Fit_MCS[i] < scoreBest) {
+                    scoreBest = Fit_MCS[i];
+                    xBest = Arrays.copyOf(X_MCS[i], X_MCS[i].length);
+                }
             }
 
 
@@ -257,10 +285,12 @@ public class HEWOA {
         return xBest;
     }
 
+    public double[] excecute() {
+        return solution();
+    }
 
-    ////////////////////////////////////////////////////
-    //////////// Other Functions //////////////////////
-    ////////////////////////////////////////////////////
+    
+
 
     // Function to check whether a value is in the array or not
     private static boolean contains(int[] array, int value) {
@@ -282,6 +312,7 @@ public class HEWOA {
             }
         }
     }
+
 
 
     public double[] getConvergenceCurve() {

@@ -144,7 +144,7 @@ public class HSCA implements Algorithm {
         Destination_fitness = ff.func(X[0]);
     }
 
-    double[][] simplebounds(double s[][], int N) {
+    double[][] simplebounds(double[][] s, int N) {
         for(int i = 0; i < N; i++) {
             for(int j = 0; j < dim; j++) {
                 if(s[i][j] < Lower[j]) {
@@ -158,6 +158,7 @@ public class HSCA implements Algorithm {
         }
         return s;
     }
+
 
     double[][] solution(){
         init();
