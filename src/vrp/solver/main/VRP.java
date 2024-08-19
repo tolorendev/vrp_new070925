@@ -155,8 +155,10 @@ public class VRP {
         }
 
         if (k == V && i == N){//xe chở hêt hàng, hêt khach hàng
+
             RES = sum;
         } else {
+
             RES = infinity;
         }
         //System.out.println("Gia tri ressssssss: "+RES);

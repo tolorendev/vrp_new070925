@@ -226,7 +226,11 @@ public class GWO
             System.out.println("Iteration: " +iter);
             if (ff.func(arrRandomBestVal[iter-1]) == 100000){ // xy ly neu gia tri ham muc tieu khong hop le
                 if (iter == 1){
+
+
                     while (ff.func(arrRandomBestVal[iter-1]) == 100000){
+
+
                         for(int i = 0; i < D; i++) {
                             arrRandomBestVal[iter-1][i] = Lower[i] + (Upper[i] - Lower[i]) * Math.random();;
                         }

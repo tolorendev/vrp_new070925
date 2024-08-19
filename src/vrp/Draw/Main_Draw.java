@@ -15,16 +15,19 @@ import vrp.solver.main.fVRP;
 
 public class Main_Draw {
 
-    static int times = 2; //so lan chay
-    static int maxiter = 100; // So lan lap toi da cua moi lan chay
+    static int times = 1; //so lan chay
+    static int maxiter = 15; // So lan lap toi da cua moi lan chay
     // MaxIt (E-WOA) = (10000*problem_size)/SearchAgents_no;   % Maximum number of iterations
-    static int numOfAgents = 200; // So luong giai phap
+    static int numOfAgents = 55; // So luong giai phap
 
-//    static String customerFileName = "8customer"; // Ten file data dau vao - toa do cac diem,...bla..bla
+    static String customerFileName = "8customer"; // Ten file data dau vao - toa do cac diem,...bla..bla
 //    static String customerFileName = "18customer_vrp_awa2"; // Ten file data dau vao - toa do cac diem,...bla..bla
 
-    static String customerFileName = "50customer_dongnai_ver1"; // Ten file data dau vao - toa do cac diem,...bla..bla
+//    static String customerFileName = "50customer_dongnai_ver1"; // Ten file data dau vao - toa do cac diem,...bla..bla
 //    static String customerFileName = "50customer_co2"; // Ten file data dau vao - toa do cac diem,...bla..bla
+//    static String customerFileName = "200customerVungTau"; // Ten file data dau vao - toa do cac diem,...bla..bla
+//    static String customerFileName = "100customer"; // Ten file data dau vao - toa do cac diem,...bla..bla
+//    static String customerFileName = "70customer_vungtau"; // Ten file data dau vao - toa do cac diem,...bla..bla
 
     public static void main(String[] args) throws Exception {
 //        GWO(times);
@@ -34,8 +37,8 @@ public class Main_Draw {
 //        PSO(times);
 //        DA(times);
 //        ALO(times);
-//        SCA(times);
-        HSCA(times);
+        SCA(times);
+//        HSCA(times);
 //        PSO(times);
     }
 
