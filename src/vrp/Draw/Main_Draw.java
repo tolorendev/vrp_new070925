@@ -16,18 +16,17 @@ import vrp.solver.main.fVRP;
 public class Main_Draw {
 
     static int times = 1; //so lan chay
-    static int maxiter = 15; // So lan lap toi da cua moi lan chay
+    static int maxiter = 10; // So lan lap toi da cua moi lan chay
     // MaxIt (E-WOA) = (10000*problem_size)/SearchAgents_no;   % Maximum number of iterations
-    static int numOfAgents = 55; // So luong giai phap
+    static int numOfAgents = 100; // So luong giai phap
 
+    //    static String customerFileName = "18customer_vrp_awa2"; // Ten file data dau vao - toa do cac diem,...bla..bla
+//    static String customerFileName = "200_cluster0_36customer"; // Ten file data dau vao - toa do cac diem,...bla..bla
     static String customerFileName = "8customer"; // Ten file data dau vao - toa do cac diem,...bla..bla
-//    static String customerFileName = "18customer_vrp_awa2"; // Ten file data dau vao - toa do cac diem,...bla..bla
 
 //    static String customerFileName = "50customer_dongnai_ver1"; // Ten file data dau vao - toa do cac diem,...bla..bla
 //    static String customerFileName = "50customer_co2"; // Ten file data dau vao - toa do cac diem,...bla..bla
-//    static String customerFileName = "200customerVungTau"; // Ten file data dau vao - toa do cac diem,...bla..bla
-//    static String customerFileName = "100customer"; // Ten file data dau vao - toa do cac diem,...bla..bla
-//    static String customerFileName = "70customer_vungtau"; // Ten file data dau vao - toa do cac diem,...bla..bla
+
 
     public static void main(String[] args) throws Exception {
 //        GWO(times);
@@ -37,8 +36,8 @@ public class Main_Draw {
 //        PSO(times);
 //        DA(times);
 //        ALO(times);
-        SCA(times);
-//        HSCA(times);
+//        SCA(times);
+        HSCA(times);
 //        PSO(times);
     }
 
@@ -97,7 +96,7 @@ public class Main_Draw {
         double fitness_optimize[] = new double[times];
         for (int i = 0; i < times; i++) {
 
-             long startTime = System.currentTimeMillis();
+            long startTime = System.currentTimeMillis();
 
             System.out.println("Times: " + i);
             fVRP fVRP = new fVRP(customerFileName);
@@ -136,7 +135,7 @@ public class Main_Draw {
         double fitness_optimize[] = new double[times];
         for (int i = 0; i < times; i++) {
             System.out.println("Times: " + i);
-             long startTime = System.currentTimeMillis();
+            long startTime = System.currentTimeMillis();
 
             fVRP fVRP = new fVRP(customerFileName);
             DA result = new DA(fVRP, fVRP.Lower, fVRP.Upper, maxiter, numOfAgents);
@@ -154,9 +153,9 @@ public class Main_Draw {
 
 
             // IN ra time chay
-long endTime = System.currentTimeMillis();
-  long totalTime = endTime - startTime;
-   System.out.println("Thoi gian chay: "+ (totalTime / 1000.0) + " sec");
+            long endTime = System.currentTimeMillis();
+            long totalTime = endTime - startTime;
+            System.out.println("Thoi gian chay: "+ (totalTime / 1000.0) + " sec");
         }
 
         for (int j = 0; j < maxiter; j++) {
@@ -176,7 +175,7 @@ long endTime = System.currentTimeMillis();
         double fitness_optimize[] = new double[times];      // cac gia tri toi uu cua moi lan chay
         for (int i = 0; i < times; i++) {
             System.out.println("Times: " + i);
-             long startTime = System.currentTimeMillis();
+            long startTime = System.currentTimeMillis();
 
 
             // Lay ham muc tieu va data vao
@@ -197,9 +196,9 @@ long endTime = System.currentTimeMillis();
             vrp.printRoute();   // in ra route cuoi cung moi lan chay
 
             // IN ra time chay
-long endTime = System.currentTimeMillis();
-  long totalTime = endTime - startTime;
-   System.out.println("Thoi gian chay: "+ (totalTime / 1000.0) + " sec");
+            long endTime = System.currentTimeMillis();
+            long totalTime = endTime - startTime;
+            System.out.println("Thoi gian chay: "+ (totalTime / 1000.0) + " sec");
 
         }
 
