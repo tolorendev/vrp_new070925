@@ -21,8 +21,8 @@ public class Main_Draw {
     static int numOfAgents = 100; // So luong giai phap
 
     //    static String customerFileName = "18customer_vrp_awa2"; // Ten file data dau vao - toa do cac diem,...bla..bla
-//    static String customerFileName = "200_cluster0_36customer"; // Ten file data dau vao - toa do cac diem,...bla..bla
-    static String customerFileName = "8customer"; // Ten file data dau vao - toa do cac diem,...bla..bla
+    static String customerFileName = "200_cluster0_36customer"; // Ten file data dau vao - toa do cac diem,...bla..bla
+//    static String customerFileName = "8customer"; // Ten file data dau vao - toa do cac diem,...bla..bla
 
 //    static String customerFileName = "50customer_dongnai_ver1"; // Ten file data dau vao - toa do cac diem,...bla..bla
 //    static String customerFileName = "50customer_co2"; // Ten file data dau vao - toa do cac diem,...bla..bla
