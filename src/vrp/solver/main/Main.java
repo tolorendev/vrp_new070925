@@ -28,11 +28,11 @@ public class Main {
         #################################################
 
         */
-        String algorithmName = "ALO";
-        String customerFileName = "60customer";
+        String algorithmName = "HSCA";
+        String customerFileName = "8customer";
         String chiadeuxe = "NO";  // YES or NO
-        int maxiter = 10;
-        int numOfAgents = 5;
+        int maxiter = 20;
+        int numOfAgents = 100;
 
         // Chỉnh sửa "AlgorithmExecutor" sang "AlgorithmExecutors" (thêm "s")
         AlgorithmExecutors.executeAlgorithm(algorithmName, customerFileName, chiadeuxe, maxiter, numOfAgents);

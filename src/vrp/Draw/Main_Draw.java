@@ -23,11 +23,11 @@ public class Main_Draw {
 
 
 
-    static int times = 40; // số lần chạy
-    static int maxiter = 200; // Số lần lặp tối đa của mỗi lần chạy
+    static int times = 30; // số lần chạy
+    static int maxiter = 50; // Số lần lặp tối đa của mỗi lần chạy
     static int numOfAgents = 100; // Số lượng giải pháp
 //    static String customerFileName = "200_cluster0_36customer"; // Tên file dữ liệu đầu vào
-    static String customerFileName = "66customer_0612"; // Tên file dữ liệu đầu vào
+    static String customerFileName = "20customer_nhatrang"; // Tên file dữ liệu đầu vào
 
 
     public static void main(String[] args) throws Exception {
@@ -46,14 +46,13 @@ public class Main_Draw {
 
         List<Runnable> algorithms = Arrays.asList(
                 () -> runAlgorithm("HSCA", times, consoleOutput),
-                () -> runAlgorithm("GWO", times, consoleOutput),
+//                () -> runAlgorithm("GWO", times, consoleOutput),
                 () -> runAlgorithm("WOA", times, consoleOutput),
                 () -> runAlgorithm("DA", times, consoleOutput),
 //                () -> runAlgorithm("EWOA", times, consoleOutput),
 //                () -> runAlgorithm("AWA", times, consoleOutput)
-                () -> runAlgorithm("PSO", times, consoleOutput),
-                () -> runAlgorithm("ALO", times, consoleOutput
-                )
+//                () -> runAlgorithm("PSO", times, consoleOutput),
+                () -> runAlgorithm("ALO", times, consoleOutput)
 //               () -> runAlgorithm("GWO", times, consoleOutput),z
         );
 
