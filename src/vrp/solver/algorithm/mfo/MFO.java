@@ -279,10 +279,8 @@ public class MFO {
                     dim
             );
 
-            System.out.println(
-                    "At iteration " + iteration
-                            + " the best fitness is " + bestFlameScore
-            );
+            System.out.println("Iteration: " + iteration);
+            System.out.println("Best score: " + bestFlameScore);
 
             // 4. Cập nhật vị trí moth
             updatePosition(iteration);
