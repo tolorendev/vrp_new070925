@@ -10,6 +10,7 @@ import vrp.solver.algorithm.ewoa.EWOA;
 import vrp.solver.algorithm.gwo.GWO;
 import vrp.solver.algorithm.woa.WOA;
 import vrp.solver.algorithm.da.DA;
+import vrp.solver.algorithm.mfo.MFO;
 import vrp.solver.main.fVRP;
 import vrp.solver.main.VRP;
 
@@ -23,9 +24,9 @@ public class Main_Draw {
 
 
 
-    static int times = 30; // số lần chạy
-    static int maxiter = 50; // Số lần lặp tối đa của mỗi lần chạy
-    static int numOfAgents = 100; // Số lượng giải pháp
+    static int times = 1; // số lần chạy
+    static int maxiter = 20; // Số lần lặp tối đa của mỗi lần chạy
+    static int numOfAgents = 50; // Số lượng giải pháp
 //    static String customerFileName = "200_cluster0_36customer"; // Tên file dữ liệu đầu vào
     static String customerFileName = "20customer_nhatrang"; // Tên file dữ liệu đầu vào
 
@@ -45,15 +46,16 @@ public class Main_Draw {
         System.setOut(dualOut);
 
         List<Runnable> algorithms = Arrays.asList(
-                () -> runAlgorithm("HSCA", times, consoleOutput),
+//                () -> runAlgorithm("HSCA", times, consoleOutput),
 //                () -> runAlgorithm("GWO", times, consoleOutput),
-                () -> runAlgorithm("WOA", times, consoleOutput),
-                () -> runAlgorithm("DA", times, consoleOutput),
+//                () -> runAlgorithm("WOA", times, consoleOutput),
+//                () -> runAlgorithm("DA", times, consoleOutput),
 //                () -> runAlgorithm("EWOA", times, consoleOutput),
 //                () -> runAlgorithm("AWA", times, consoleOutput)
 //                () -> runAlgorithm("PSO", times, consoleOutput),
-                () -> runAlgorithm("ALO", times, consoleOutput)
-//               () -> runAlgorithm("GWO", times, consoleOutput),z
+//                () -> runAlgorithm("ALO", times, consoleOutput)
+//               () -> runAlgorithm("GWO", times, consoleOutput),
+        () -> runAlgorithm("MFO", times, consoleOutput)
         );
 
         try {
@@ -122,6 +124,9 @@ public class Main_Draw {
                     break;
                 case "AWA":
                     AWA(times);
+                    break;
+                case "MFO":
+                    MFO(times);
                     break;
                 default:
                     throw new IllegalArgumentException("Unknown algorithm: " + algorithmName);
@@ -481,6 +486,76 @@ public class Main_Draw {
         System.out.println("Optimize fitness in each time:");
         for (int i = 0; i < times; i++) {
             System.out.println(fitness_optimize[i]);
+        }
+    }
+
+    public static void MFO(int times) throws Exception {
+
+        double fitness_optimize[] = new double[times];
+
+        for (int i = 0; i < times; i++) {
+
+            System.out.println("Times: " + i);
+
+            long startTime = System.currentTimeMillis();
+
+            // Load VRP
+            fVRP fVRP = new fVRP(customerFileName);
+
+            int dim = fVRP.Lower.length;
+
+            // Run MFO
+            MFO result = new MFO(
+                    fVRP,
+                    numOfAgents,
+                    fVRP.Lower[0],
+                    fVRP.Upper[0],
+                    dim,
+                    maxiter,
+                    true
+            );
+
+            result.execute();
+
+            // Best positions
+            double position[][] =
+                    result.getArrayRandomResult();
+
+            fitness_optimize[i] =
+                    fVRP.func(
+                            position[maxiter - 1]
+                    );
+
+            // Print route
+            VRP vrp = new VRP(customerFileName);
+
+            vrp.Execute(position[maxiter - 1]);
+
+            vrp.printRoute();
+
+            // Time
+            long endTime =
+                    System.currentTimeMillis();
+
+            long totalTime =
+                    endTime - startTime;
+
+            System.out.println(
+                    "Thoi gian chay: "
+                            + (totalTime / 1000.0)
+                            + " sec"
+            );
+        }
+
+        System.out.println(
+                "Optimize fitness in each time:"
+        );
+
+        for (int i = 0; i < times; i++) {
+
+            System.out.println(
+                    fitness_optimize[i]
+            );
         }
     }
 }
