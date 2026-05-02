@@ -1,4 +1,3 @@
-
 package vrp.solver.algorithm.mfo;
 
 import vrp.solver.algorithm.f_xj;
@@ -11,7 +10,7 @@ public class MFO {
 
     private f_xj optFunction;
 
-    private double lb, ub;
+    private double[] lb, ub;
 
     private int population;
 
@@ -35,6 +34,11 @@ public class MFO {
 
     private double[][] arrRandomBestVal;
 
+    // ── Thêm mới: lưu trạng thái vòng lặp trước (giống Python) ──
+    private double[][] previousPopulation;
+
+    private double[] previousFitness;
+
     private Random rand = new Random();
 
     // =========================
@@ -53,48 +57,77 @@ public class MFO {
     }
 
     // =========================
-    // Constructor
+    // Constructor — lb/ub scalar
     // =========================
     public MFO(
             f_xj optFunction,
             int population,
-            double lb,
-            double ub,
+            double lbScalar,
+            double ubScalar,
             int dim,
             int maxIter,
             boolean minimize
     ) {
-
         this.optFunction = optFunction;
+        this.population  = population;
+        this.dim         = dim;
+        this.maxIter     = maxIter;
+        this.minimize    = minimize;
 
-        this.population = population;
+        // Giống Python: lb/ub là mảng per-dimension
+        this.lb = new double[dim];
+        this.ub = new double[dim];
+        for (int j = 0; j < dim; j++) {
+            this.lb[j] = lbScalar;
+            this.ub[j] = ubScalar;
+        }
 
-        this.lb = lb;
+        mothPos            = new double[population][dim];
+        mothFitness        = new double[population];
+        bestFlames         = new double[population][dim];
+        bestFlameFitness   = new double[population];
+        convergenceCurve   = new double[maxIter];
+        bestFlamePos       = new double[dim];
+        arrRandomBestVal   = new double[maxIter][dim];
+        previousPopulation = new double[population][dim];
+        previousFitness    = new double[population];
 
-        this.ub = ub;
+        bestFlameScore = minimize ? Double.MAX_VALUE : -Double.MAX_VALUE;
 
-        this.dim = dim;
+        initPopulation();
+    }
 
-        this.maxIter = maxIter;
+    // =========================
+    // Constructor — lb/ub array
+    // =========================
+    public MFO(
+            f_xj optFunction,
+            int population,
+            double[] lb,
+            double[] ub,
+            int dim,
+            int maxIter,
+            boolean minimize
+    ) {
+        this.optFunction = optFunction;
+        this.population  = population;
+        this.dim         = dim;
+        this.maxIter     = maxIter;
+        this.minimize    = minimize;
+        this.lb          = lb.clone();
+        this.ub          = ub.clone();
 
-        this.minimize = minimize;
+        mothPos            = new double[population][dim];
+        mothFitness        = new double[population];
+        bestFlames         = new double[population][dim];
+        bestFlameFitness   = new double[population];
+        convergenceCurve   = new double[maxIter];
+        bestFlamePos       = new double[dim];
+        arrRandomBestVal   = new double[maxIter][dim];
+        previousPopulation = new double[population][dim];
+        previousFitness    = new double[population];
 
-        mothPos = new double[population][dim];
-
-        mothFitness = new double[population];
-
-        bestFlames = new double[population][dim];
-
-        bestFlameFitness = new double[population];
-
-        convergenceCurve = new double[maxIter];
-
-        bestFlamePos = new double[dim];
-
-        arrRandomBestVal = new double[maxIter][dim];
-
-        bestFlameScore =
-                minimize ? Double.MAX_VALUE : -Double.MAX_VALUE;
+        bestFlameScore = minimize ? Double.MAX_VALUE : -Double.MAX_VALUE;
 
         initPopulation();
     }
@@ -103,31 +136,22 @@ public class MFO {
     // Initialize population
     // =========================
     private void initPopulation() {
-
         for (int i = 0; i < population; i++) {
-
             for (int j = 0; j < dim; j++) {
-
+                // Giống Python: uniform(0,1) * (ub-lb) + lb  per dimension
                 mothPos[i][j] =
-                        lb + rand.nextDouble() * (ub - lb);
+                        rand.nextDouble() * (ub[j] - lb[j]) + lb[j];
             }
         }
     }
 
     // =========================
-    // Boundary check
+    // Boundary check (per-dim)
     // =========================
     private void adjustPosition(int i) {
-
         for (int j = 0; j < dim; j++) {
-
-            if (mothPos[i][j] < lb) {
-                mothPos[i][j] = lb;
-            }
-
-            if (mothPos[i][j] > ub) {
-                mothPos[i][j] = ub;
-            }
+            if (mothPos[i][j] < lb[j]) mothPos[i][j] = lb[j];
+            if (mothPos[i][j] > ub[j]) mothPos[i][j] = ub[j];
         }
     }
 
@@ -135,46 +159,55 @@ public class MFO {
     // Fitness evaluation
     // =========================
     private void calculateFitness() {
-
         for (int i = 0; i < population; i++) {
-
             adjustPosition(i);
-
-            mothFitness[i] =
-                    optFunction.func(mothPos[i]);
+            mothFitness[i] = optFunction.func(mothPos[i]);
         }
     }
 
     // =========================
-    // Sort flames
+    // Sort flames — FIXED
+    // Giống Python:
+    //   iter == 1 → chỉ sort population hiện tại
+    //   iter  > 1 → gộp previousPopulation + bestFlames (2N),
+    //               sort, lấy N tốt nhất
     // =========================
-    private void sortFlames() {
+    private void sortFlames(int iteration) {
 
-        Agent[] agents = new Agent[population];
+        Agent[] agents;
 
-        for (int i = 0; i < population; i++) {
-
-            agents[i] =
-                    new Agent(mothPos[i], mothFitness[i]);
+        if (iteration == 1) {
+            // ── Lần đầu: chỉ dùng population hiện tại ──
+            agents = new Agent[population];
+            for (int i = 0; i < population; i++) {
+                agents[i] = new Agent(mothPos[i], mothFitness[i]);
+            }
+        } else {
+            // ── Các lần sau: gộp previousPopulation + bestFlames ──
+            agents = new Agent[2 * population];
+            for (int i = 0; i < population; i++) {
+                agents[i]              = new Agent(previousPopulation[i], previousFitness[i]);
+                agents[population + i] = new Agent(bestFlames[i],         bestFlameFitness[i]);
+            }
         }
 
-        Arrays.sort(
-                agents,
-                Comparator.comparingDouble(a -> a.fitness)
-        );
+        // Sort tăng dần (minimize)
+        Arrays.sort(agents, Comparator.comparingDouble(a -> a.fitness));
 
+        // Lấy N tốt nhất
         for (int i = 0; i < population; i++) {
-
-            bestFlames[i] =
-                    agents[i].position.clone();
-
-            bestFlameFitness[i] =
-                    agents[i].fitness;
+            bestFlames[i]       = agents[i].position.clone();
+            bestFlameFitness[i] = agents[i].fitness;
         }
 
         bestFlameScore = bestFlameFitness[0];
+        bestFlamePos   = bestFlames[0].clone();
 
-        bestFlamePos = bestFlames[0].clone();
+        // ── Lưu lại population hiện tại cho vòng sau ──
+        for (int i = 0; i < population; i++) {
+            previousPopulation[i] = mothPos[i].clone();
+            previousFitness[i]    = mothFitness[i];
+        }
     }
 
     // =========================
@@ -182,67 +215,41 @@ public class MFO {
     // =========================
     private void updatePosition(int iteration) {
 
-        // Eq. (3.14)
+        // Eq. (3.14) — giảm số flame theo thời gian
         int flameNo = (int) Math.round(
-                population
-                        - iteration
-                        * ((population - 1.0) / maxIter)
+                population - iteration * ((population - 1.0) / maxIter)
         );
 
-        // a decreases linearly from -1 to -2
-        double a =
-                -1.0
-                        + iteration
-                        * (-1.0 / maxIter);
+        // a giảm tuyến tính từ -1 → -2
+        double a = -1.0 + iteration * (-1.0 / maxIter);
 
         for (int i = 0; i < population; i++) {
-
             for (int j = 0; j < dim; j++) {
 
+                double b = 1.0;
+                double t = (a - 1.0) * rand.nextDouble() + 1.0;
                 double distanceToFlame;
 
-                double b = 1.0;
-
-                double t =
-                        (a - 1.0)
-                                * rand.nextDouble()
-                                + 1.0;
-
-                // =====================================
-                // First flames
-                // =====================================
-                if (i <= flameNo - 1) {
-
-                    distanceToFlame =
-                            Math.abs(
-                                    bestFlames[i][j]
-                                            - mothPos[i][j]
-                            );
-
+                if (i <= flameNo) {
+                    // Eq. (3.12) — bay quanh flame riêng của moth i
+                    distanceToFlame = Math.abs(
+                            bestFlames[i][j] - mothPos[i][j]
+                    );
                     mothPos[i][j] =
                             distanceToFlame
                                     * Math.exp(b * t)
                                     * Math.cos(t * 2.0 * Math.PI)
                                     + bestFlames[i][j];
-
-                }
-
-                // =====================================
-                // Last flame
-                // =====================================
-                else {
-
-                    distanceToFlame =
-                            Math.abs(
-                                    bestFlames[flameNo - 1][j]
-                                            - mothPos[i][j]
-                            );
-
+                } else {
+                    // bay quanh flame cuối (flameNo)
+                    distanceToFlame = Math.abs(
+                            bestFlames[flameNo][j] - mothPos[i][j]
+                    );
                     mothPos[i][j] =
                             distanceToFlame
                                     * Math.exp(b * t)
                                     * Math.cos(t * 2.0 * Math.PI)
-                                    + bestFlames[flameNo - 1][j];
+                                    + bestFlames[flameNo][j];
                 }
             }
         }
@@ -253,58 +260,48 @@ public class MFO {
     // =========================
     public double[] execute() {
 
-        for (int iter = 0; iter < maxIter; iter++) {
+        int iteration = 1;
 
+        while (iteration < maxIter) {
+
+            // 1. Tính fitness
             calculateFitness();
 
-            sortFlames();
+            // 2. Cập nhật flames (có tích lũy như Python)
+            sortFlames(iteration);
 
-            convergenceCurve[iter] =
-                    bestFlameScore;
+            // 3. Lưu convergence
+            convergenceCurve[iteration] = bestFlameScore;
 
-            // Save best solution
             System.arraycopy(
-                    bestFlamePos,
-                    0,
-                    arrRandomBestVal[iter],
-                    0,
+                    bestFlamePos, 0,
+                    arrRandomBestVal[iteration], 0,
                     dim
             );
 
             System.out.println(
-                    "Iteration "
-                            + (iter + 1)
-                            + " Best Fitness = "
-                            + bestFlameScore
+                    "At iteration " + iteration
+                            + " the best fitness is " + bestFlameScore
             );
 
-            updatePosition(iter + 1);
+            // 4. Cập nhật vị trí moth
+            updatePosition(iteration);
+
+            iteration++;
         }
 
+        // Evaluate lần cuối
         calculateFitness();
-
-        sortFlames();
+        sortFlames(maxIter);
 
         return bestFlamePos;
     }
 
     // =========================
-    // Getter
+    // Getters
     // =========================
-    public double[] getConvergenceCurve() {
-        return convergenceCurve;
-    }
-
-    public double[] getBestFlamePos() {
-        return bestFlamePos;
-    }
-
-    public double getBestFlameScore() {
-        return bestFlameScore;
-    }
-
-    public double[][] getArrayRandomResult() {
-        return arrRandomBestVal;
-    }
+    public double[] getConvergenceCurve()  { return convergenceCurve; }
+    public double[] getBestFlamePos()      { return bestFlamePos; }
+    public double   getBestFlameScore()    { return bestFlameScore; }
+    public double[][] getArrayRandomResult() { return arrRandomBestVal; }
 }
-
