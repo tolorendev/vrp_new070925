@@ -170,6 +170,7 @@ public class VRP {
         try {
             File f = new File(fileName);
             Scanner scan = new Scanner(f);
+            scan.useLocale(Locale.US);
             N = scan.nextInt();  // doc so luong khach hang - dong dau tien 1rst
             c = new double[N+1][N+1];    // mang chua : distance between customers
 
